@@ -1,0 +1,12 @@
+# Enable standard bug finding, modernizing, performance, and readability checks.
+Checks: '-*, bugprone-*, modernize-*, performance-*'
+
+WarningsAsErrors: ''
+HeaderFilterRegex: ''
+
+CheckOptions:
+  - key: modernize-use-auto.MinTypeNameLength
+    value: 5
+  
+  - key: readability-identifier-naming.VariableCase
+    value: camelBack
