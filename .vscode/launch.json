@@ -10,9 +10,9 @@
             "env": [],
             "cwd": "${workspaceFolder}",
             "stopOnEntry": false,
-            "sourceMap": {
-                "/C/msys64": "C:\\msys64"
-            }
+            // "sourceMap": {
+            //     "/C/msys64": "C:\\msys64"
+            // }
         }
     ]
 }

@@ -1,5 +1,5 @@
 # Enable standard bug finding, modernizing, performance, and readability checks.
-Checks: '-*, bugprone-*, modernize-*, performance-*'
+Checks: '-*, bugprone-*, modernize-*, performance-*, -modernize-use-nullptr'
 
 WarningsAsErrors: ''
 HeaderFilterRegex: ''

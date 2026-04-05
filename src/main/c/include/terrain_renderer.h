@@ -4,8 +4,9 @@
 #include "terrain.h"
 
 typedef struct {
-  Image buffer;
-  Texture2D texture;
+    int style;
+    Image buffer;
+    Texture2D texture;
 } TerrainRenderer;
 
 void TerrainRenderer_Init(TerrainRenderer* renderer, TerrainModel* model);
