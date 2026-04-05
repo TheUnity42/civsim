@@ -1,4 +1,5 @@
 #include "terrain_renderer.h"
+#include <math.h>
 
 void TerrainRenderer_Init(TerrainRenderer* renderer, TerrainModel* model) {
     renderer->style = 4;
@@ -37,10 +38,19 @@ void TerrainRenderer_Update(TerrainRenderer* renderer, TerrainModel* model) {
                 color.g = (uint8_t)(base * gmult);
                 color.b = (uint8_t)(base * bmult);
             } else if (renderer->style == 2) {
-                color.b = (uint8_t)(255.0f * voxel->water);
+                if (voxel->water > 1e-6) {
+                    color.b = (uint8_t)(50.0f + 200.0f * voxel->water);
+                }
             } else if (renderer->style == 3) {
-                float netflow = voxel->inflows[0] + voxel->inflows[1] + voxel->inflows[2] + voxel->inflows[3];
-                color.r = (uint8_t)(255.0f * netflow);
+                float flow = cbrtf(voxel->flow.x * voxel->flow.x + voxel->flow.y * voxel->flow.y);
+
+                float rmult = 1.0f;
+                float gmult = 1.0f - 0.6f * flow;
+                float bmult = 1.0f - 0.9f * flow;
+
+                color.r = (uint8_t)(base * rmult);
+                color.g = (uint8_t)(base * gmult);
+                color.b = (uint8_t)(base * bmult);
             } else if (renderer->style == 4) {
                 float rmult = 1.0f - 0.9f * voxel->water;
                 float gmult = 1.0f - 0.6f * voxel->water;

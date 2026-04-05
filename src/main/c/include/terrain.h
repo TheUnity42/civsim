@@ -8,7 +8,10 @@ typedef struct {
     float altitude;
     float temperature;
     float water;
-    float inflows[4];
+    struct {
+        float x;
+        float y;
+    } flow;
     float sediment;
 } TerrainVoxel;
 
