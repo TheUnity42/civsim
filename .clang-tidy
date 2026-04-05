@@ -5,6 +5,9 @@ WarningsAsErrors: ''
 HeaderFilterRegex: ''
 
 CheckOptions:
+  - key: bugprone-easily-swappable-parameters.MinimumLength
+    value: 4
+
   - key: modernize-use-auto.MinTypeNameLength
     value: 5
   

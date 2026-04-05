@@ -4,10 +4,11 @@
 #include "terrain_renderer.h"
 
 typedef struct {
-  int width;
-  int height;
-  TerrainModel terrain;
-  TerrainRenderer terrain_renderer;
+    int width;
+    int height;
+    PCG32 rng;
+    TerrainModel terrain;
+    TerrainRenderer terrain_renderer;
 } Application;
 
 void Application_Init(Application* app);

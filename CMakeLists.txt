@@ -23,6 +23,7 @@ pkg_check_modules(raylib REQUIRED IMPORTED_TARGET raylib)
 add_executable(civsim
     src/main/c/external.c
     src/main/c/main.c
+    src/main/c/random.c
     src/main/c/terrain.c
     src/main/c/terrain_renderer.c
 )
