@@ -58,11 +58,18 @@ typedef struct {
 } TInput;
 
 /**
- * @brief Initializes the game engine
+ * @brief initializes the game window.
  *
  * @param window
  */
-void TRun(TWindow window);
+void TInit(TWindow window);
+
+/**
+ * @brief Runs the central game engine loop. must be run on the same thread as TInit
+ *
+ * @param window
+ */
+void TRun(void);
 
 /**
  * @brief Perform a syncronization between the off thread and the rendering thread

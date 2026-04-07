@@ -34,6 +34,7 @@ typedef struct {
 /*
  * Sync Primitives
  */
+static atomic_bool alive = false;
 static atomic_bool sync = false;
 
 /*
@@ -64,11 +65,12 @@ static TInput* backInput = &inputB;
  */
 static TModelSlot models[MAX_MODEL_COUNT] = {0};
 
-static inline void TSwapPointers(void* a, void* b) {
-    void* t = a;
-    a = b;
-    b = t;
-}
+#define SWAPPTR(a, b)                                                                                                  \
+    do {                                                                                                               \
+        auto tmp = (a);                                                                                                \
+        (a) = (b);                                                                                                     \
+        (b) = tmp;                                                                                                     \
+    } while (0)
 
 static inline Vector3 TCastVector3(TVector3 vector) {
     return (Vector3){vector.x, vector.y, vector.z};
@@ -96,7 +98,7 @@ static void TPollInput(void) {
     }
 }
 
-void TRun(TWindow window) {
+void TInit(TWindow window) {
     // set configuration
     SetConfigFlags(window.windowFlags);
     // initialize window
@@ -109,21 +111,26 @@ void TRun(TWindow window) {
     cameraA.projection = CAMERA_PERSPECTIVE;
     cameraB.projection = CAMERA_PERSPECTIVE;
 
+    atomic_store_explicit(&alive, true, memory_order_release);
+}
+
+void TRun(void) {
     // start loop
     while (!WindowShouldClose()) {
         // poll inputs
         TPollInput();
 
         // perform swap
-        if (atomic_load_explicit(&sync, memory_order_acquire)) {
+        if (atomic_load_explicit(&sync, memory_order_acquire) == true) {
             // reset buffers
             liveCommandBuffer->count = 0;
             liveRenderBuffer->count = 0;
             // swap all pointers
-            TSwapPointers(liveCommandBuffer, backCommandBuffer);
-            TSwapPointers(liveRenderBuffer, backRenderBuffer);
-            TSwapPointers(liveCamera, backCamera);
-            TSwapPointers(liveInput, backInput);
+            SWAPPTR(liveCommandBuffer, backCommandBuffer);
+            SWAPPTR(liveRenderBuffer, backRenderBuffer);
+            SWAPPTR(liveInput, backInput);
+            // copy camera config
+            *liveCamera = *backCamera;
             // sync performed
             atomic_store_explicit(&sync, false, memory_order_release);
         }
@@ -134,7 +141,7 @@ void TRun(TWindow window) {
             if (cmd->type == T_CMD_LOAD) {
                 // load and optimize model
                 models[cmd->handle].model = LoadModel(models[cmd->handle].path);
-                GenTextureMipmaps(&models[i].model.materials->maps[MATERIAL_MAP_DIFFUSE].texture);
+                GenTextureMipmaps(&models[cmd->handle].model.materials->maps[MATERIAL_MAP_DIFFUSE].texture);
                 models[cmd->handle].state = T_MODEL_LOADED;
             } else if (cmd->type == T_CMD_UNLOAD) {
                 // unload model if its present
@@ -148,9 +155,11 @@ void TRun(TWindow window) {
         // start the frame
         BeginDrawing();
         // clear frame
-        ClearBackground(DARKGRAY);
+        ClearBackground(WHITE);
         // begin 3D rendering mode
         BeginMode3D(*liveCamera);
+
+        DrawGrid(10, 1.0f);
 
         // perform all renders
         for (int i = 0; i < liveRenderBuffer->count; i++) {
@@ -162,8 +171,15 @@ void TRun(TWindow window) {
         }
 
         EndMode3D();
+
+        // 2D Drawing phase
+        DrawFPS(10, 10);
+
         EndDrawing();
     }
+
+    // in shutdown. set unalive
+    atomic_store_explicit(&alive, false, memory_order_release);
 
     // unload all models
     for (uintptr_t i = 0; i < MAX_MODEL_COUNT; ++i) {
@@ -180,7 +196,12 @@ void TSync(void) {
     // signal sync to trigger buffer swap
     atomic_store_explicit(&sync, true, memory_order_release);
     // wait for buffer swap to occur
-    while (atomic_load_explicit(&sync, memory_order_acquire)) {
+    while (atomic_load_explicit(&sync, memory_order_acquire) == true) {
+        // check if the engine shutdown
+        if (!atomic_load_explicit(&alive, memory_order_acquire)) {
+            return;
+        }
+
         // spin lock
     }
 }
@@ -203,7 +224,7 @@ TModelHandle TLoadModel(const char* file) {
             // reserve the spot
             handle = i;
             models[i].state = T_MODEL_RESERVED;
-            strncpy(models[i].path, file, MAX_STRLEN);
+            strncpy(models[i].path, file, MAX_STRLEN - 1);
         }
     }
 

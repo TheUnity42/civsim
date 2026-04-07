@@ -1,18 +1,24 @@
 {
-    "version": "0.2.0",
-    "configurations": [
-        {
-            "type": "lldb-dap",
-            "request": "launch",
-            "name": "Debug",
-            "program": "${workspaceFolder}/build/civsim.exe",
-            "args": [],
-            "env": [],
-            "cwd": "${workspaceFolder}",
-            "stopOnEntry": false,
-            // "sourceMap": {
-            //     "/C/msys64": "C:\\msys64"
-            // }
-        }
-    ]
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Thingamajig",
+      "request": "launch",
+      "mainClass": "com.holtonj.game.Main",
+      "projectName": "thingamajig",
+      // "vmArgs": ""
+      "vmArgs": "-Djava.library.path=${workspaceFolder}\\build --enable-native-access=ALL-UNNAMED"
+    },
+    {
+      "type": "lldb-dap",
+      "request": "launch",
+      "name": "Debug",
+      "program": "${workspaceFolder}/build/civsim.exe",
+      "args": [],
+      "env": [],
+      "cwd": "${workspaceFolder}",
+      "stopOnEntry": false
+    }
+  ]
 }
