@@ -3,7 +3,6 @@ package com.holtonj.thingamajig;
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 
-import com.holtonj.thingamajig.FFM.TColor;
 import com.holtonj.thingamajig.FFM.thingamajig_h;
 
 import lombok.experimental.UtilityClass;

@@ -133,7 +133,53 @@
     </pluginManagement>
 
     <plugins>
-
+      <!-- Generate sources from header with jextract -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.1.0</version>
+        <executions>
+          <execution>
+            <id>run-jextract</id>
+            <phase>generate-sources</phase>
+            <goals>
+              <goal>exec</goal>
+            </goals>
+            <configuration>
+              <executable>jextract</executable>
+              <arguments>
+                <argument>--output</argument>
+                <argument>${project.build.directory}/generated-sources/jextract</argument>
+                <argument>-t</argument>
+                <argument>com.holtonj.thingamajig.FFM</argument>
+                <argument>-l</argument>
+                <argument>${project.name}</argument>
+                <argument>${project.basedir}/src/main/c/include/${project.name}.h</argument>
+              </arguments>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <!-- Add generated jextract sources -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>build-helper-maven-plugin</artifactId>
+        <version>3.4.0</version>
+        <executions>
+          <execution>
+            <id>add-jextract-sources</id>
+            <phase>generate-sources</phase>
+            <goals>
+              <goal>add-source</goal>
+            </goals>
+            <configuration>
+              <sources>
+                <source>${project.build.directory}/generated-sources/jextract</source>
+              </sources>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
     </plugins>
 
   </build>
