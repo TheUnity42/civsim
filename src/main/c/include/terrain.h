@@ -12,7 +12,10 @@ typedef struct {
         float x;
         float y;
     } flow;
-    float sediment;
+    struct {
+        float x;
+        float y;
+    } sediment;
 } TerrainVoxel;
 
 typedef struct {

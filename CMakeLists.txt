@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.50)
-project(civsim VERSION 0.0.1 LANGUAGES C)
+project(thingamajig VERSION 0.0.1 LANGUAGES C)
 
 # Configure
 set(CMAKE_C_STANDARD 23)
@@ -19,17 +19,17 @@ add_compile_options(${COMPILER_WARNINGS})
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(raylib REQUIRED IMPORTED_TARGET raylib)
 
-# create the executable
-add_executable(civsim
-    src/main/c/external.c
-    src/main/c/main.c
-    src/main/c/random.c
-    src/main/c/terrain.c
-    src/main/c/terrain_renderer.c
+# create the thingamajig library
+add_library(thingamajig SHARED 
+    src/main/c/thingamajig.c
 )
-target_include_directories(civsim PRIVATE
+target_include_directories(thingamajig PUBLIC
     src/main/c/include
     src/external
     ${raylib_INCLUDE_DIRS}
 )
-target_link_libraries(civsim PRIVATE PkgConfig::raylib)
+target_link_libraries(thingamajig PUBLIC PkgConfig::raylib)
+set_target_properties(thingamajig PROPERTIES PREFIX "")
+
+add_executable(test src/test/c/test.c)
+target_link_libraries(test PRIVATE thingamajig)

@@ -31,6 +31,8 @@ void Terrain_Gen(TerrainModel* model) {
             voxel->water = 0.01f;
             voxel->flow.x = 0.0f;
             voxel->flow.y = 0.0f;
+            voxel->sediment.x = 0.0f;
+            voxel->sediment.y = 0.0f;
         }
     }
 }
@@ -39,12 +41,26 @@ static inline float Voxel_HeadWater(TerrainVoxel* voxel) {
     return voxel->altitude + voxel->water;
 }
 
+// static inline float Sediment_Curve(float flow, float threshold) {
+//     float diff = flow - threshold;
+//     return threshold * diff / sqrtf(1.0f + diff * diff);
+// }
+
+static inline float Sediment_Curve(float flow, float threshold) {
+    float diff = flow - threshold;
+    return diff * diff * diff;
+}
+
 void Terrain_Update(TerrainModel* model) {
     const float dt = 0.1f;
+    const float dx = 1.0f;
+    const float A = dx * dx;
+    const float g = 9.81f;
 
-    const float K = 5.0f;
     const float F = 0.08f;
     const float friction = powf(1.0f - F, dt);
+
+    const float s = 0.0001f;
 
     // compute the flows
     for (int y = 0; y < model->height; ++y) {
@@ -54,12 +70,14 @@ void Terrain_Update(TerrainModel* model) {
             // compute x flow
             TerrainVoxel* right = Terrain_GetVoxelAt(model, x + 1, y);
             if (right) {
-                voxel->flow.x = friction * voxel->flow.x + dt * K * (head - Voxel_HeadWater(right));
+                voxel->flow.x = friction * voxel->flow.x + g * dt * A / dx * (head - Voxel_HeadWater(right));
+                voxel->sediment.x = Sediment_Curve(voxel->flow.x, s);
             }
             // compute y flow
             TerrainVoxel* down = Terrain_GetVoxelAt(model, x, y + 1);
             if (down) {
-                voxel->flow.y = friction * voxel->flow.y + dt * K * (head - Voxel_HeadWater(down));
+                voxel->flow.y = friction * voxel->flow.y + g * dt * A / dx * (head - Voxel_HeadWater(down));
+                voxel->sediment.y = Sediment_Curve(voxel->flow.y, s);
             }
         }
     }
@@ -93,19 +111,27 @@ void Terrain_Update(TerrainModel* model) {
             float flow = 0.0f;
             flow -= voxel->flow.x;
             flow -= voxel->flow.y;
-            // flow in from left
-            if (left) {
-                flow += left->flow.x;
-            }
-            // flow in from right
-            if (up) {
-                flow += up->flow.y;
-            }
+            flow += left ? left->flow.x : 0.0f;
+            flow += up ? up->flow.y : 0.0f;
 
-            voxel->water = fclamp(voxel->water + flow * dt, 0.0f, 1.0f);
+            voxel->water = fclamp(voxel->water + flow * dt / dx, 0.0f, 1.0f);
             if (voxel->water < 1e-3) {
                 voxel->water = 0.0f;
             }
+
+            // determine sediment deposition (each dir)
+
+            // ensure sediment out is possible            
+            float sedimentx = left ? left->sediment.x : 0.0f - voxel->sediment.x;
+            float sedimenty = up ? up->sediment.y : 0.0f - voxel->sediment.y;
+
+
+
+            // sediment -= voxel->sediment.x;
+            // sediment -= voxel->sediment.y;
+            // sediment += left ? left->sediment.x : 0.0f;
+            // sediment += up ? up->sediment.y : 0.0f;
+            voxel->altitude = fclamp(voxel->altitude + sedimentx * dt + sedimenty * dt, 0.0f, 1.0f);
         }
     }
 }
