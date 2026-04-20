@@ -30,4 +30,16 @@ public class Vector3 {
         z = TVector3.z(segment);
     }
 
+    public float incrementX(float dx) {
+        return x += dx;
+    }
+
+    public float incrementY(float dy) {
+        return y += dy;
+    }
+
+    public float incrementZ(float dz) {
+        return z += dz;
+    }
+
 }
